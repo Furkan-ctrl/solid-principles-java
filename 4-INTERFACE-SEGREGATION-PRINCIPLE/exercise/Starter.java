@@ -2,30 +2,56 @@
 // leave and health insurance. Split Employee into focused interfaces instead.
 // See README.md in this folder for the full task and requirements.
 
-interface Employee {
+interface Payable {
     double calculateSalary();
+}
+
+interface PaidLeaveEligible {
     void takePaidLeave(int days);
+}
+
+interface InsuranceEligible {
     void enrollInHealthInsurance();
 }
 
-class Contractor implements Employee {
+class Contractor implements Payable {
+    @Override
     public double calculateSalary() {
-        return 5000.0; // flat contract rate
+        return 5000.0;
+    }
+}
+
+class FullTimeEmployee implements Payable, PaidLeaveEligible, InsuranceEligible {
+    @Override
+    public double calculateSalary() {
+        return 7000.0;
     }
 
+    @Override
     public void takePaidLeave(int days) {
-        throw new UnsupportedOperationException("Contractors don't get paid leave");
+        System.out.println("Full-time employee took " + days + " days of paid leave");
     }
 
+    @Override
     public void enrollInHealthInsurance() {
-        throw new UnsupportedOperationException("Contractors aren't eligible for company insurance");
+        System.out.println("Full-time employee enrolled in health insurance");
     }
 }
 
 public class Starter {
+    static void runPayroll(Payable worker) {
+        System.out.println("Salary: " + worker.calculateSalary());
+    }
+
     public static void main(String[] args) {
-        Employee contractor = new Contractor();
-        System.out.println("Salary: " + contractor.calculateSalary());
-        contractor.takePaidLeave(2); // 💥 throws at runtime
+        Contractor contractor = new Contractor();
+        FullTimeEmployee fullTime = new FullTimeEmployee();
+
+        runPayroll(contractor);
+        runPayroll(fullTime);
+
+        fullTime.takePaidLeave(2);
+        fullTime.enrollInHealthInsurance();
+
     }
 }
