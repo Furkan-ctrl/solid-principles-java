@@ -9,10 +9,13 @@ class DiscountService{
 
 interface PaymentMethod {
     void pay(double amount);
+}
+
+interface RefundablePayment extends PaymentMethod { // because if we have refund we already have pay()
     void refund(double amount);
 }
 
-class CreditCardPayment implements PaymentMethod {
+class CreditCardPayment implements RefundablePayment {
     @Override
     public void pay(double amount) {
         System.out.println("Processing credit card: " + amount);
@@ -24,7 +27,7 @@ class CreditCardPayment implements PaymentMethod {
     }
 }
 
-class PayPalPayment implements PaymentMethod {
+class PayPalPayment implements RefundablePayment {
     @Override
     public void pay(double amount) {
         System.out.println("Processing PayPal: " + amount);
@@ -41,10 +44,12 @@ class BankPayment implements PaymentMethod {
     public void pay(double amount) {
         System.out.println("Processing bank transfer: " + amount);
     }
+}
 
+class CryptoPayment implements PaymentMethod {
     @Override
-    public void refund(double amount) {
-        throw new UnsupportedOperationException("Bank transfers do not support refunds");
+    public void pay(double amount) {
+        System.out.println("Processing crypto transfer: " + amount);
     }
 }
 
@@ -53,7 +58,7 @@ class PaymentService {
         method.pay(amount);
     }
 
-    public void processRefund(PaymentMethod method, double amount) {
+    public void processRefund(RefundablePayment method, double amount) {
         method.refund(amount);
     }
 }
@@ -92,7 +97,7 @@ class OrderService {
         loggerService.log("Checkout completed for " + email);
     }
 
-    public void refund(PaymentMethod paymentType, double amount) {
+    public void refund(RefundablePayment paymentType, double amount) {
         paymentService.processRefund(paymentType, amount);
         loggerService.log("Refund processed: " + amount);
     }
