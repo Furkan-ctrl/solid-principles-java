@@ -7,23 +7,54 @@ class DiscountService{
     }
 }
 
-class PaymentService {
-    public void processPayment(String paymentType) {
-        if(paymentType.equals("credit")) {
-            System.out.println("Processing credit card");
-        } else if(paymentType.equals("paypal")) {
-            System.out.println("Processing PayPal");
-        } else if(paymentType.equals("bank")) {
-            System.out.println("Processing bank transfer");
-        }
+interface PaymentMethod {
+    void pay(double amount);
+    void refund(double amount);
+}
+
+class CreditCardPayment implements PaymentMethod {
+    @Override
+    public void pay(double amount) {
+        System.out.println("Processing credit card: " + amount);
     }
 
-    public void processRefund(String paymentType, double amount) {
-        if (paymentType.equals("credit") || paymentType.equals("paypal")) {
-            System.out.println("Refund processed: " + amount);
-        } else {
-            throw new RuntimeException("Refund not supported");
-        }
+    @Override
+    public void refund(double amount) {
+        System.out.println("Refunding credit card: " + amount);
+    }
+}
+
+class PayPalPayment implements PaymentMethod {
+    @Override
+    public void pay(double amount) {
+        System.out.println("Processing PayPal: " + amount);
+    }
+
+    @Override
+    public void refund(double amount) {
+        System.out.println("Refunding PayPal: " + amount);
+    }
+}
+
+class BankPayment implements PaymentMethod {
+    @Override
+    public void pay(double amount) {
+        System.out.println("Processing bank transfer: " + amount);
+    }
+
+    @Override
+    public void refund(double amount) {
+        throw new UnsupportedOperationException("Bank transfers do not support refunds");
+    }
+}
+
+class PaymentService {
+    public void processPayment(PaymentMethod method, double amount) {
+        method.pay(amount);
+    }
+
+    public void processRefund(PaymentMethod method, double amount) {
+        method.refund(amount);
     }
 }
 
@@ -53,15 +84,15 @@ class OrderService {
     private final EmailService emailService = new EmailService();
     private final LoggerService loggerService = new LoggerService();
 
-    public void checkout(String paymentType, double amount, String email) {
+    public void checkout(PaymentMethod paymentType, double amount, String email) {
         double finalAmount = discountService.applyDiscount(amount);
-        paymentService.processPayment(paymentType);
+        paymentService.processPayment(paymentType, finalAmount);
         orderRepository.save(finalAmount, email);
         emailService.sendConfirmation(email, finalAmount);
         loggerService.log("Checkout completed for " + email);
     }
 
-    public void refund(String paymentType, double amount) {
+    public void refund(PaymentMethod paymentType, double amount) {
         paymentService.processRefund(paymentType, amount);
         loggerService.log("Refund processed: " + amount);
     }
